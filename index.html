@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Minecraft plugin developer portfolio</title>
+<meta name="claude:search" content="A dark, animated portfolio for a Minecraft plugin developer, with plugins, skills, services, process and contact. It has an admin mode for editing text and pictures on the page.">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;800&family=Manrope:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#09110e;--card:#101c17;--line:#23372e;--text:#e8f3ed;--mute:#9ab3a7;--a:#34d399;color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:inherit;margin:0}html{scroll-behavior:smooth;scroll-padding-top:env(safe-area-inset-top,0px)}
+body{background:var(--bg);color:var(--text);font:16px/1.65 Manrope,system-ui,sans-serif;overflow-wrap:anywhere}
+h1,h2,h3{font-family:'Bricolage Grotesque',system-ui,sans-serif;line-height:1.1}
+h1{font-size:clamp(2.4rem,7vw,4.6rem);font-weight:800}h2{font-size:2rem;margin-bottom:24px}
+.w{max-width:1040px;margin:auto;padding:0 22px}
+nav{display:flex;flex-wrap:wrap;gap:22px;padding-block:20px}nav b{margin-right:auto}
+a{color:inherit;text-decoration:none}nav a{background:linear-gradient(var(--a),var(--a)) 0 100%/0 2px no-repeat;transition:background-size .3s}nav a:hover{background-size:100% 2px}
+section{padding-block:56px}.hero{display:grid;grid-template-columns:1.4fr 1fr;gap:40px;align-items:center}
+p{color:var(--mute);max-width:62ch}
+.btn{display:inline-block;border:1px solid var(--a);background:var(--a);color:#05110b;font:600 .95rem Manrope,sans-serif;padding:11px 20px;border-radius:6px;cursor:pointer;transition:.25s}
+.btn:hover{transform:translateY(-3px);box-shadow:0 8px 28px color-mix(in srgb,var(--a) 40%,transparent)}
+.ghost{background:none;color:var(--text)}
+.pic{position:relative;aspect-ratio:1;border-radius:14px;overflow:hidden;border:1px solid var(--line);background:conic-gradient(var(--card) 25%,#16291f 0 50%,var(--card) 0 75%,#16291f 0) 0 0/48px 48px}
+.pic img{width:100%;height:100%;object-fit:cover;transition:transform .6s}.pic:hover img{transform:scale(1.06)}
+.hero .pic{box-shadow:14px 14px 0 var(--line);transition:.35s}.hero .pic:hover{box-shadow:14px 14px 0 var(--a);transform:translate(-4px,-4px)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:20px}
+.card{background:radial-gradient(260px at var(--x,-300px) var(--y,-300px),color-mix(in srgb,var(--a) 17%,transparent),transparent),var(--card);border:1px solid var(--line);border-radius:12px;padding:22px;transition:transform .3s,border-color .3s}
+.card:hover{transform:translateY(-6px);border-color:var(--a)}.card .pic{aspect-ratio:16/9;margin-bottom:16px}.card h3{margin-bottom:8px}
+.tags{display:flex;flex-wrap:wrap;gap:10px}.tag{border:1px solid var(--line);border-radius:6px;padding:8px 14px;transition:.25s}.tag:hover{background:var(--a);color:#05110b;transform:rotate(-2deg) scale(1.05)}
+.in{animation:up .7s both}@keyframes up{from{opacity:0;transform:translateY(24px)}}
+footer{border-top:1px solid var(--line);padding-block:30px;display:flex;justify-content:space-between}
+.link{background:none;border:0;color:var(--mute);cursor:pointer;font:inherit}
+[contenteditable=plaintext-only],[contenteditable=true]{outline:1px dashed var(--a);outline-offset:3px;min-width:40px}
+.tool{margin:6px 6px 0 0;background:var(--bg);color:var(--text);border:1px solid var(--line);border-radius:5px;padding:5px 10px;cursor:pointer}
+.pic .tool{position:absolute;left:8px;bottom:8px;z-index:2}
+#bar{position:fixed;bottom:0;left:0;right:0;z-index:9;background:var(--card);border-top:1px solid var(--a);padding:12px 16px calc(12px + env(safe-area-inset-bottom,0px));display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+[hidden]{display:none!important}body.edit{padding-bottom:110px}
+dialog{margin:auto;background:var(--card);color:var(--text);border:1px solid var(--a);border-radius:12px;padding:24px;width:min(360px,92vw)}
+dialog input{width:100%;margin:12px 0;padding:10px;background:var(--bg);color:var(--text);border:1px solid var(--line);border-radius:6px}
+@media(max-width:700px){.hero{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+</style></head><body>
+<div id="app" class="w"></div>
+<div id="bar" hidden><button class="btn" id="save">Save changes</button><button class="btn ghost" id="exit">Exit editing</button><label>Accent <input type="color" id="color"></label><span id="msg" role="status"></span></div>
+<dialog id="dlg"><form method="dialog"><h3 id="dt">Admin key</h3><input id="key" type="password" autocomplete="off" aria-label="Admin key"><p id="err" role="alert"></p><button class="btn" id="go" type="button">Unlock</button> <button class="btn ghost">Cancel</button></form></dialog>
+<input type="file" id="file" accept="image/*" hidden>
+<script>
+const $=id=>document.getElementById(id);
+let D={accent:'#34d399',brand:'Your name',title:'Minecraft plugins built to run fast',intro:'I develop high-performance plugins, custom systems and gameplay experiences. Commissions are open.',cta:'Commission me',photo:'',
+hWork:'Plugins',work:[{t:'Plugin name',d:'What it does, which server versions it supports and what makes it fast.',img:'',url:''},{t:'Plugin name',d:'Describe a custom system you built and the problem it solved.',img:'',url:''},{t:'Plugin name',d:'Add a screenshot and a link to the download or repository.',img:'',url:''}],
+hSkills:'Skills',skills:['Java','Paper API','Spigot','SQL','Redis','Performance profiling'],
+hServices:'Services',services:[{t:'Custom plugins',d:'Built from your idea, to your server’s needs.'},{t:'Optimisation',d:'Finding and fixing what causes lag.'},{t:'Gameplay systems',d:'Economies, minigames, progression and more.'}],
+hProcess:'How a commission works',process:[{t:'1. Talk',d:'You describe the idea and we agree the scope.'},{t:'2. Build',d:'You get progress updates and test builds.'},{t:'3. Deliver',d:'Final files, setup help and fixes.'}],
+hContact:'Start a project',contact:'Tell me what your server needs. Discord: yourname',email:'you@example.com'};
+let db=null,assets=null,loaded=false,edit=false,pick=null,first=true;
+
+function el(tag,cls,parent){const e=document.createElement(tag);if(cls)e.className=cls;if(parent)parent.append(e);return e}
+function text(tag,obj,k,parent,cls){const e=el(tag,cls,parent);e.textContent=obj[k];if(edit){e.contentEditable='plaintext-only';e.oninput=()=>obj[k]=e.textContent}return e}
+function tool(label,parent,fn){const b=el('button','tool',parent);b.type='button';b.textContent=label;b.onclick=ev=>{ev.preventDefault();fn()};return b}
+function pic(obj,k,parent,alt){const p=el('div','pic',parent),v=obj[k];if(v&&/^(\/_blob\/|https:\/\/)/.test(v)){const i=el('img','',p);i.src=v;i.alt=alt}
+ if(edit){tool(v?'Change picture':'Add picture',p,()=>{if(!assets){$('msg').textContent='Picture uploads aren’t available in this view.';return}pick=[obj,k];$('file').click()})}}
+function sec(id,key,parent){const s=el('section',first?'in':'',parent);s.id=id;text('h2',D,key,s);return s}
+function cards(id,hk,list,parent,extra){const s=sec(id,hk,parent),g=el('div','grid',s);
+ list.forEach((it,n)=>{const c=el('article','card',g);if(extra)pic(it,'img',c,it.t);text('h3',it,'t',c);text('p',it,'d',c);
+  c.onpointermove=e=>{const r=c.getBoundingClientRect();c.style.setProperty('--x',e.clientX-r.left+'px');c.style.setProperty('--y',e.clientY-r.top+'px')};
+  if(extra&&!edit&&/^https:\/\//.test(it.url)){const a=el('a','btn ghost',c);a.href=it.url;a.target='_blank';a.rel='noopener';a.textContent='View plugin'}
+  if(edit){if(extra)tool('Set link',c,()=>ask('Plugin link (https://…)','url',v=>{it.url=v;render()},it.url));tool('Remove',c,()=>{list.splice(n,1);render()})}});
+ if(edit)tool('Add card',s,()=>{list.push({t:'New title',d:'Description',img:'',url:''});render()})}
+function render(){const a=$('app');a.textContent='';document.documentElement.style.setProperty('--a',D.accent);
+ const nav=el('nav','',a);text('b',D,'brand',nav);[['work','hWork'],['skills','hSkills'],['services','hServices'],['contact','hContact']].forEach(([id,k])=>{const l=el('a','',nav);l.href='#'+id;l.textContent=D[k]});
+ const h=el('section','hero'+(first?' in':''),a),left=el('div','',h);text('h1',D,'title',left);const p=text('p',D,'intro',left);p.style.margin='20px 0 26px';
+ const c=text('a',D,'cta',left,'btn');if(!edit)c.href='#contact';pic(D,'photo',h,D.brand);
+ cards('work','hWork',D.work,a,true);
+ const s=sec('skills','hSkills',a),t=el('div','tags',s);D.skills.forEach((_,n)=>{const w=el('span','tag',t);text('span',D.skills,n,w);if(edit)tool('×',w,()=>{D.skills.splice(n,1);render()})});if(edit)tool('Add skill',s,()=>{D.skills.push('New skill');render()});
+ cards('services','hServices',D.services,a);cards('process','hProcess',D.process,a);
+ const k=sec('contact','hContact',a);text('p',D,'contact',k).style.marginBottom='18px';
+ const m=text('a',D,'email',k,'btn');if(!edit)m.href='mailto:'+D.email;
+ const f=el('footer','',a);text('span',D,'brand',f);const lock=el('button','link',f);lock.textContent='Admin';lock.onclick=unlock;
+ first=false}
+
+let submit=null;
+function ask(title,type,fn,val){$('dt').textContent=title;$('key').type=type==='url'?'text':type;$('key').value=val||'';$('err').textContent='';$('go').textContent=type==='url'?'Set link':'Unlock';submit=fn;$('dlg').showModal()}
+$('go').onclick=async()=>{const v=$('key').value.trim();if(await submit(v)!==false)$('dlg').close()};
+$('key').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();$('go').click()}};
+function start(){edit=true;document.body.classList.add('edit');$('bar').hidden=false;$('color').value=D.accent;$('msg').textContent='Click any outlined text to edit it.';render()}
+async function unlock(){
+ let saved=null;
+ try{if(!db||!loaded)throw 0;const s=await db.doc('site/admin').get();saved=s.exists?s.data().hash:null}
+ catch(e){ask('Admin unavailable','password',()=>true);$('err').textContent='Saved data can’t be reached here. Sign in, open the published page and try again.';return}
+ ask(saved?'Admin key':'Choose your admin key','password',async v=>{
+  if(!saved&&v.length<6){$('err').textContent='Use at least 6 characters.';return false}
+  const hash=[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(v)))].map(b=>b.toString(16).padStart(2,'0')).join('');
+  if(saved&&hash!==saved){$('err').textContent='That key is wrong.';return false}
+  if(!saved){try{await db.doc('site/admin').set({hash})}catch(e){$('err').textContent='Only the site owner can set the key.';return false}}
+  start()})}
+$('save').onclick=async()=>{$('msg').textContent='Saving…';try{await db.doc('site/content').set({json:JSON.stringify(D)});$('msg').textContent='Saved.'}catch(e){$('msg').textContent='Not saved. Only the owner or an editor can save.'}};
+$('exit').onclick=()=>{edit=false;document.body.classList.remove('edit');$('bar').hidden=true;render()};
+$('color').oninput=e=>{D.accent=e.target.value;document.documentElement.style.setProperty('--a',D.accent)};
+$('file').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;$('msg').textContent='Uploading…';try{const r=await assets.upload(f);pick[0][pick[1]]=r.url;render();$('msg').textContent='Picture added. Save changes to keep it.'}catch(x){$('msg').textContent='Upload failed: '+x.message}};
+render();
+(async()=>{if(!window.claude||!claude.use)return;
+ assets=await claude.use('assets');db=await claude.use('db');if(!db)return;
+ db.doc('site/content').onSnapshot(s=>{loaded=true;if(s.exists&&!edit){D={...D,...JSON.parse(s.data().json)};render()}},()=>{})})();
+</script></body></html>
